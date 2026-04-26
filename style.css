@@ -1,0 +1,126 @@
+* {
+    box-sizing: border-box;
+  }
+  
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-image:
+    linear-gradient(rgba(255,255,255,.04),rgba(255,255,255,.02)),
+    linear-gradient(135deg,#ff00cc,#00eaff,#39ff14,#ff00cc);
+    font-family: Arial, sans-serif;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .app {
+    width: 92%;
+    max-width: 420px;
+    padding: 28px;
+    border-radius: 32px;
+    background: rgba(10, 16, 32, 0.75);
+    border: 2px solid #ff2fd6;
+    box-shadow: 0 0 40px #ff2fd655, inset 0 0 25px #22d3ee22;
+    text-align: center;
+  }
+  
+  h1 {
+    margin: 0 0 24px;
+    font-size: 34px;
+  }
+  
+  .switch {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  
+  .switch button {
+    flex: 1;
+    height: 42px;
+    border: none;
+    border-radius: 22px;
+    background: #10111f;
+    color: white;
+    font-weight: bold;
+  }
+  
+  .switch button.active {
+    background: #ff2fd6;
+    box-shadow: 0 0 18px #ff2fd6;
+  }
+  
+  input {
+    width: 100%;
+    height: 52px;
+    border-radius: 26px;
+    border: 2px solid #22d3ee;
+    background: #10111f;
+    color: white;
+    padding: 0 18px;
+    font-size: 15px;
+    outline: none;
+  }
+  
+  .preview {
+    margin: 26px auto;
+    width: 280px;
+    height: 280px;
+    border-radius: 30px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 28px #22d3eeaa;
+    overflow: hidden;
+  }
+  
+  #qrCanvas {
+    display: block;
+  }
+  
+  #barcode {
+    display: none;
+    width: 250px;
+  }
+  
+  #generateBtn {
+    width: 230px;
+    height: 52px;
+    border: none;
+    border-radius: 26px;
+    background: #ff2fd6;
+    color: white;
+    font-weight: bold;
+    font-size: 15px;
+    box-shadow: 0 0 22px #ff2fd6;
+  }
+  .box{
+  width:100%;
+  aspect-ratio:1/1;
+  border-radius:34px;
+  padding:14px;
+  background:linear-gradient(135deg,#ff2fd6,#22d3ee,#7c3aed);
+  box-shadow:
+    0 0 28px #22d3ee88,
+    0 0 35px #ff2fd655;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.preview{
+  width:100%;
+  height:100%;
+  border-radius:25px;
+  background:rgba(255,255,255,0.10);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,0.22);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}

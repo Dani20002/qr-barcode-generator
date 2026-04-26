@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>QR-Generator</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0; min-height:100svh; overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:white; background:#02030a;
+  display:flex; align-items:center; justify-content:center;
+  padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+}
+.bg{
+  position:fixed; inset:-20%;
+  background:
+    radial-gradient(circle at 20% 15%,#ff2fd677,transparent 28%),
+    radial-gradient(circle at 80% 80%,#22d3ee66,transparent 30%),
+    radial-gradient(circle at 50% 50%,#7c3aed55,transparent 30%);
+  filter:blur(28px); animation:move 7s infinite alternate ease-in-out;
+}
+@keyframes move{to{transform:translate3d(25px,-35px,0) scale(1.08)}}
+.grid{
+  position:fixed; inset:0; opacity:.18;
+  background-image:
+    linear-gradient(#22d3ee55 1px,transparent 1px),
+    linear-gradient(90deg,#ff2fd655 1px,transparent 1px);
+  background-size:38px 38px;
+  mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 80%,transparent);
+}
+.app{
+  position:relative; z-index:2;
+  width:min(94vw,430px);
+  border-radius:36px;
+  padding:24px;
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 30px 80px #000a, inset 0 0 35px #ffffff12, 0 0 45px #ff2fd644;
+  backdrop-filter:blur(22px);
+}
+.badge{
+  width:max-content; margin:0 auto 10px; padding:7px 14px;
+  border-radius:999px; font-size:12px; letter-spacing:.18em;
+  color:#9ef7ff; background:#22d3ee1a; border:1px solid #22d3ee55;
+}
+h1{
+  margin:0 0 18px; text-align:center; font-size:42px; line-height:.95;
+  text-shadow:0 0 24px #ff2fd6aa;
+}
+.switch{
+  display:flex; gap:10px; padding:6px; border-radius:28px;
+  background:#050612aa; border:1px solid #ffffff1f;
+}
+.switch button{
+  flex:1; height:48px; border:0; border-radius:24px;
+  color:white; background:transparent; font-weight:800; font-size:16px;
+}
+.switch .active{
+  background:linear-gradient(135deg,#ff2fd6,#7c3aed);
+  box-shadow:0 0 22px #ff2fd688;
+}
+input{
+  margin-top:16px; width:100%; height:56px; border-radius:28px;
+  border:1px solid #22d3ee88; outline:0;
+  background:#050612cc; color:white; padding:0 18px;
+  font-size:17px; box-shadow:inset 0 0 18px #22d3ee22;
+}
+.previewWrap{
+  margin:22px auto 18px;
+  width:292px; height:292px; border-radius:34px; padding:12px;
+  background:linear-gradient(135deg,#ff2fd6,#22d3ee,#7c3aed);
+  animation:pulse 2.2s infinite ease-in-out;
+}
+@keyframes pulse{50%{filter:drop-shadow(0 0 28px #22d3eecc)}}
+.preview{
+  width:100%; height:100%; border-radius:25px;
+  background:white; display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+#qrCanvas img{width:230px;height:230px}
+#barcode{max-width:235px}
+.gen{
+  width:100%; height:58px; border:0; border-radius:29px;
+  background:linear-gradient(135deg,#ff2fd6,#22d3ee);
+  color:rgb(241, 238, 238); font-size:20px; font-weight:900;
+  box-shadow:0 0 28px #ff2fd688;
+}
+.gen:active{transform:scale(.97)}
+.hint{text-align:center;color:#a7b0c5;font-size:12px;margin-top:12px}
+</style>
+</head>
+
+<body>
+<div class="bg"></div>
+<div class="grid"></div>
+
+<main class="app">
+  <div class="badge">QR & Barcode Generator</div>
+  <h1>QR-Generator</h1>
+
+  <div class="switch">
+    <button id="qrBtn" class="active">QR Code</button>
+    <button id="barBtn">Barcode</button>
+  </div>
+
+  <input id="textInput" placeholder="Írd be a linket vagy szöveget..." />
+
+  <div class="previewWrap">
+    <div class="preview">
+      <div id="qrCanvas"></div>
+      <svg id="barcode"></svg>
+    </div>
+  </div>
+
+  <button class="gen" onclick="generate()">GENERATE</button>
+  <div class="hint">Developer by: Baunoch Dániel</div>
+</main>
+
+<script>
+let mode="qr";
+const qrBtn=document.getElementById("qrBtn");
+const barBtn=document.getElementById("barBtn");
+const input=document.getElementById("textInput");
+const qr=document.getElementById("qrCanvas");
+const barcode=document.getElementById("barcode");
+
+barcode.style.display="none";
+
+function vibe(){ if(navigator.vibrate) navigator.vibrate(18); }
+
+qrBtn.onclick=()=>{
+  vibe(); mode="qr";
+  qrBtn.classList.add("active"); barBtn.classList.remove("active");
+  generate();
+};
+
+barBtn.onclick=()=>{
+  vibe(); mode="barcode";
+  barBtn.classList.add("active"); qrBtn.classList.remove("active");
+  generate();
+};
+
+function generate(){
+  vibe();
+  const text=input.value.trim();
+  if(!text)return;
+
+  if(mode==="qr"){
+    barcode.style.display="none";
+    qr.style.display="block";
+    qr.innerHTML="";
+    new QRCode(qr,{
+      text:text,width:230,height:230,
+      colorDark:"#050612",colorLight:"#ffffff",
+      correctLevel:QRCode.CorrectLevel.H
+    });
+  }else{
+    qr.style.display="none";
+    barcode.style.display="block";
+    JsBarcode("#barcode",text,{
+      format:"CODE128",width:2,height:88,
+      displayValue:false,margin:0,
+      background:"#ffffff",lineColor:"#050612"
+    });
+  }
+}
+</script>
+</body>
+</html>
